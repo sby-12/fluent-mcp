@@ -7,8 +7,8 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "fluent-mcp"))
+ROOT = Path(__file__).resolve().parents[1]  # repo root (fluent_mcp package lives here)
+sys.path.insert(0, str(ROOT))
 
 from fluent_mcp.batch import run_batch  # noqa: E402
 

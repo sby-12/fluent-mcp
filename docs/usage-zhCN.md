@@ -1,6 +1,6 @@
 # Fluent 自动化交付说明
 
-> 交付时间：2026-12-08 ｜ 适用机器：本机（Windows 11，用户名 sby）
+> 适用环境：Windows + ANSYS Fluent（实测 2020 R2；交互式工具需 2022 R2+）
 > 目的：让 AI 助手（以及人）能在一台装了 ANSYS 的机器上，用统一接口查询、编写并执行 Fluent 命令。
 
 ---
@@ -26,7 +26,7 @@ AI 调用时的工具名形如 `mcp__fluent__batch`、`mcp__fluent-official__fin
 
 | 交付物 | 位置 | 说明 |
 |---|---|---|
-| 本地 MCP 服务器 | `E:\deepseek工作区\fluent-mcp\` | 12 个工具，零第三方依赖 |
+| 本地 MCP 服务器 | 本仓库根目录 | 12 个工具，零第三方依赖 |
 | 官方 MCP 服务器 | 已装进 `.venv312`（`ansys-fluent-mcp 0.11.0`） | 24 个工具，settings 树检索/代码执行 |
 | Skill | `%APPDATA%\dsh-desktop\harness\skills\fluent-cfd\` | 含 4 份参考手册 |
 | 注册配置 | `...\harness\profiles\desktop\cordis.patch.yml` | 两条 MCP 条目 |
@@ -41,11 +41,11 @@ AI 调用时的工具名形如 `mcp__fluent__batch`、`mcp__fluent-official__fin
 
 | 组件 | 版本 / 路径 | 备注 |
 |---|---|---|
-| ANSYS | 2020 R2 | `E:\xinANSYS\ANSYS2020R2\ANSYS Inc\v202`，2026-12-08 安装完成 |
+| ANSYS | 2020 R2 | 例如 `C:\Program Files\ANSYS Inc\v202` |
 | Fluent | `v202\fluent\ntbin\win64\fluent.exe` | 已实测可跑 |
 | Workbench | `v202\Framework\bin\Win64\runwb2.exe` | 已实测可开窗口 |
 | Python（本地服务器用） | 3.9.13，`fluent-mcp\.venv39` | 底座 `D:\Program Files\Python39` |
-| Python（官方服务器用） | 3.12.13，`fluent-mcp\.venv312` | 底座 `E:\deepseek工作区\tools\python\` |
+| Python（官方服务器用） | 3.12+，独立虚拟环境 | 官方 `ansys-fluent-mcp` 需要 |
 | DSH Desktop | profile `desktop` | 两个 MCP 服务器均已注册 |
 
 ---
@@ -55,10 +55,11 @@ AI 调用时的工具名形如 `mcp__fluent__batch`、`mcp__fluent-official__fin
 ### 4.1 给人用（命令行）
 
 ```powershell
-$fluent = 'E:\xinANSYS\ANSYS2020R2\ANSYS Inc\v202\fluent\ntbin\win64\fluent.exe'
+# 路径按你的安装修改，也可直接读 config.json
+$fluent = 'C:\Program Files\ANSYS Inc\v202\fluent\ntbin\win64\fluent.exe'
 
 # 1) 先打开 Workbench（它会把许可服务带起来）
-& 'E:\xinANSYS\ANSYS2020R2\ANSYS Inc\v202\Framework\bin\Win64\runwb2.exe'
+& 'C:\Program Files\ANSYS Inc\v202\Framework\bin\Win64\runwb2.exe'
 
 # 2) 再跑 journal
 & $fluent 3ddp -g -t4 -i D:\cfd\run.jou
@@ -222,8 +223,8 @@ fluent-mcp/
 │  ├─ session.py          会话层（懒加载 PyFluent）
 │  ├─ batch.py            无头批处理 + 路径探测
 │  ├─ knowledge.py        知识库检索
-│  └─ data/knowledge.json 52 条命令 + 4 套工作流
-├─ skill/fluent-cfd/      可复制的 skill 源（SKILL.md + 4 份参考）
+│  └─ data/knowledge.json 64 条命令 + 5 套工作流
+├─ skill/fluent-cfd/      可复制的 skill 源（SKILL.md + 5 份参考）
 ├─ examples/hello.jou     无头 journal 模板
 ├─ tests/                 自检脚本
 ├─ config.json            Fluent / Workbench 路径

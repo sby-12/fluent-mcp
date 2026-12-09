@@ -7,11 +7,12 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 
 MODULE = sys.argv[1] if len(sys.argv) > 1 else "fluent_mcp"
-CWD = r"E:\deepseek工作区\fluent-mcp"
+CWD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CMD = [sys.executable, "-m", MODULE]
 reqs = [

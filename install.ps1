@@ -232,9 +232,9 @@ if ($WithOfficial) {
         Write-Warning @'
 ansys-fluent-mcp is not importable from any candidate interpreter, so it was NOT registered.
 Install it into a Python 3.12+ environment first:
-    uv pip install --python E:\deepseek工作区\fluent-mcp\.venv312\Scripts\python.exe ansys-fluent-mcp
+    uv pip install --python <path-to-python312> ansys-fluent-mcp
     # live-session tools also need the client library (requires a licensed Fluent):
-    uv pip install --python E:\deepseek工作区\fluent-mcp\.venv312\Scripts\python.exe ansys-fluent-core
+    uv pip install --python <path-to-python312> ansys-fluent-core
 
 then rerun:  install.ps1 -WithOfficial
 '@
