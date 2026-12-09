@@ -1,0 +1,824 @@
+{
+ "version": 3,
+ "about": "Curated Ansys Fluent TUI / Scheme reference used by the fluent-mcp knowledge tool. Syntax follows the Fluent 2021R2-2025R2 solver TUI. Prompt-heavy commands are marked so the agent prefers the settings API instead of guessing argument order.",
+ "sources": [
+  "Ansys Fluent Text Command List (2021 R2 and later)",
+  "Ansys Fluent User's Guide, ch. 4 Starting and Executing Fluent (batch mode)",
+  "PyFluent user guide: legacy TUI, Scheme evaluation, journaling",
+  "Fluent console journal recordings"
+ ],
+ "aliases": {
+  "rc": "/file/read-case",
+  "rcd": "/file/read-case-data",
+  "rd": "/file/read-data",
+  "rm": "/file/read-mesh",
+  "wc": "/file/write-case",
+  "wd": "/file/write-data",
+  "wcd": "/file/write-case-data",
+  "it": "/solve/iterate",
+  "exit": "/exit"
+ },
+ "commands": [
+  {
+   "id": "file.read-case",
+   "name": "/file/read-case",
+   "aliases": [
+    "rc"
+   ],
+   "category": "file",
+   "scope": "solver",
+   "syntax": "/file/read-case <case-file>",
+   "summary": "Read a case file (.cas/.cas.h5) into the solver/meshing session.",
+   "example": "/file/read-case D:/cfd/pipe.cas.h5",
+   "notes": "Reading a mesh with no case is not the same call; in solver mode use /file/read-mesh for a .msh file."
+  },
+  {
+   "id": "file.read-case-data",
+   "name": "/file/read-case-data",
+   "aliases": [
+    "rcd"
+   ],
+   "category": "file",
+   "scope": "solver",
+   "syntax": "/file/read-case-data <case-data-file>",
+   "summary": "Read a case and its data together, so the previous solution is available for postprocessing or restart.",
+   "example": "/file/read-case-data D:/cfd/pipe.cas.h5"
+  },
+  {
+   "id": "file.read-data",
+   "name": "/file/read-data",
+   "aliases": [
+    "rd"
+   ],
+   "category": "file",
+   "scope": "solver",
+   "syntax": "/file/read-data <data-file>",
+   "summary": "Read a data file into the case that is already loaded.",
+   "example": "/file/read-data pipe-1000.dat.h5"
+  },
+  {
+   "id": "file.write-case-data",
+   "name": "/file/write-case-data",
+   "aliases": [
+    "wcd"
+   ],
+   "category": "file",
+   "scope": "solver",
+   "syntax": "/file/write-case-data <name>",
+   "summary": "Write case and data together; the usual checkpoint after a converged or transient run.",
+   "example": "/file/write-case-data results/pipe-1000.cas.h5",
+   "notes": "The extension selects the format: .cas/.dat (legacy) or .cas.h5/.dat.h5 (CFF). Do not mix them in one name."
+  },
+  {
+   "id": "file.write-data",
+   "name": "/file/write-data",
+   "aliases": [
+    "wd"
+   ],
+   "category": "file",
+   "scope": "solver",
+   "syntax": "/file/write-data <name>",
+   "summary": "Write only the data file against the currently loaded case.",
+   "example": "/file/write-data results/pipe-1000.dat.h5"
+  },
+  {
+   "id": "file.read-mesh",
+   "name": "/file/read-mesh",
+   "aliases": [
+    "rm"
+   ],
+   "category": "file",
+   "scope": "solver",
+   "syntax": "/file/read-mesh <mesh-file>",
+   "summary": "Read a mesh file (.msh) into the solver session before setting up physics.",
+   "example": "/file/read-mesh D:/cfd/pipe.msh",
+   "notes": " 2020 R2 警告：journal 内用相对路径；绝对路径含中文会 File not found；读入后 zone 全部默认为 solid。"
+  },
+  {
+   "id": "file.read-journal",
+   "name": "/file/read-journal",
+   "category": "file",
+   "scope": "both",
+   "syntax": "/file/read-journal <journal-file>",
+   "summary": "Play a .jou journal inside a live session.",
+   "example": "/file/read-journal setup.jou",
+   "notes": "Journal line comments start with ';'. A trailing 'exit' plus 'yes' closes the session."
+  },
+  {
+   "id": "file.start-transcript",
+   "name": "/file/start-transcript",
+   "category": "file",
+   "scope": "both",
+   "syntax": "/file/start-transcript <file>",
+   "summary": "Capture everything Fluent prints to a transcript file; required to get diagnostics out of a background run.",
+   "example": "/file/start-transcript run.trn"
+  },
+  {
+   "id": "file.stop-transcript",
+   "name": "/file/stop-transcript",
+   "category": "file",
+   "scope": "both",
+   "syntax": "/file/stop-transcript",
+   "summary": "Close the transcript opened by /file/start-transcript."
+  },
+  {
+   "id": "file.set-batch-options",
+   "name": "/file/set-batch-options",
+   "category": "file",
+   "scope": "both",
+   "syntax": "/file/set-batch-options <confirm-overwrite?> <hide-questions?> <exit-on-error?> <redisplay-questions?>",
+   "summary": "Make a batch run non-interactive. Typical batch header: hide questions and exit on error.",
+   "example": "/file/set-batch-options no yes yes",
+   "notes": "Four yes/no answers in 2020 R2 (confirm overwrite, hide questions, exit on error, redisplay questions). Verified against 2020 R2: a three-answer form leaves the redisplay prompt waiting and swallows the next journal line."
+  },
+  {
+   "id": "file.import",
+   "name": "/file/import",
+   "category": "file",
+   "scope": "solver",
+   "syntax": "/file/import/<format>",
+   "summary": "Import CAD-native or third-party meshes: fluent-mesh, cgns, icem-cfd, gambit, nastran, abaqus, ansys, patran, ideas.",
+   "example": "/file/import/cgns pipe.cgns"
+  },
+  {
+   "id": "file.export",
+   "name": "/file/export",
+   "category": "file",
+   "scope": "solver",
+   "syntax": "/file/export/<format>",
+   "summary": "Export results: ascii, cgns, fieldview, ansys, ensight, tecplot, paraview.",
+   "example": "/file/export/ascii out.csv"
+  },
+  {
+   "id": "mesh.check",
+   "name": "/mesh/check",
+   "category": "mesh",
+   "scope": "both",
+   "syntax": "/mesh/check",
+   "summary": "Report mesh statistics and the minimum orthogonal quality / maximum skewness; always run before setting up physics.",
+   "notes": "Negative cell volumes or very low minimum orthogonal quality mean the mesh needs repairing before any solve."
+  },
+  {
+   "id": "mesh.scale",
+   "name": "/mesh/scale",
+   "category": "mesh",
+   "scope": "both",
+   "syntax": "/mesh/scale <x> <y> <z>",
+   "summary": "Scale the mesh, for example mm to m.",
+   "example": "/mesh/scale 0.001 0.001 0.001",
+   "notes": "Dimensions are shown in the transcript; verify the bounding box before and after scaling."
+  },
+  {
+   "id": "mesh.modify-zones",
+   "name": "/mesh/modify-zones",
+   "category": "mesh",
+   "scope": "both",
+   "syntax": "/mesh/modify-zones/<action>",
+   "summary": "Rename, merge, split, or delete zones and assign zone types (fluid/solid/wall/inlet/outlet).",
+   "examples": [
+    "/mesh/modify-zones/zone-name 3 inlet",
+    "/mesh/modify-zones/list-zones"
+   ]
+  },
+  {
+   "id": "define.models.viscous",
+   "name": "/define/models/viscous",
+   "category": "define",
+   "scope": "solver",
+   "syntax": "/define/models/viscous/<model> <yes|no>",
+   "summary": "Choose the turbulence model.",
+   "examples": [
+    "/define/models/viscous/laminar yes",
+    "/define/models/viscous/ke-standard yes",
+    "/define/models/viscous/ke-realizable yes",
+    "/define/models/viscous/kw-sst yes",
+    "/define/models/viscous/spalart-allmaras yes"
+   ],
+   "notes": "Near-wall treatment lives under /define/models/viscous/near-wall-treatment; it is safe to leave the default for k-epsilon with standard wall functions."
+  },
+  {
+   "id": "define.models.energy",
+   "name": "/define/models/energy",
+   "category": "define",
+   "scope": "solver",
+   "syntax": "/define/models/energy yes|no",
+   "summary": "Turn the energy equation on or off.",
+   "example": "/define/models/energy"
+  },
+  {
+   "id": "define.models.solver",
+   "name": "/define/models/solver",
+   "category": "define",
+   "scope": "solver",
+   "syntax": "/define/models/solver/pressure-based | /define/models/solver/density-based",
+   "summary": "Pick the pressure-based or density-based formulation.",
+   "notes": "Incompressible flows are almost always pressure-based; a density-based solver follows from Mach number and compressibility."
+  },
+  {
+   "id": "define.boundary-conditions",
+   "name": "/define/boundary-conditions",
+   "category": "define",
+   "scope": "solver",
+   "syntax": "/define/boundary-conditions/<zone-type> <zone-name> ...prompts...",
+   "summary": "Enter boundary condition values. Prompt order depends on the zone type, model set, and Fluent version.",
+   "example": "/define/boundary-conditions/set/velocity-inlet inlet () temperature no 293.15",
+   "notes": "PROMPT-HEAVY. Prefer the mcp tool `settings` with path setup.boundary_conditions.<type>[<zone>]; fall back to TUI only after inspecting the prompt order with `tui_help` or a recorded journal."
+  },
+  {
+   "id": "define.operating-conditions",
+   "name": "/define/operating-conditions/operating-pressure",
+   "category": "define",
+   "scope": "solver",
+   "syntax": "/define/operating-conditions/operating-pressure <Pa>",
+   "summary": "Set the operating (reference) pressure; gauges elsewhere are relative to it.",
+   "example": "/define/operating-conditions/operating-pressure 101325"
+  },
+  {
+   "id": "define.materials",
+   "name": "/define/materials",
+   "category": "define",
+   "scope": "solver",
+   "syntax": "/define/materials/<action>",
+   "summary": "Create, copy, change, or list materials and their properties.",
+   "examples": [
+    "/define/materials/list-materials",
+    "/define/materials/database",
+    "/define/materials/change-create"
+   ]
+  },
+  {
+   "id": "define.units",
+   "name": "/define/units",
+   "category": "define",
+   "scope": "both",
+   "syntax": "/define/units <quantity> \"<unit>\"",
+   "summary": "Set the unit system or one quantity's unit.",
+   "examples": [
+    "/define/units pressure \"Pa\"",
+    "/define/units length \"mm\"",
+    "/define/units si"
+   ],
+   "notes": "The unit token must be quoted inside the command string."
+  },
+  {
+   "id": "define.user-defined",
+   "name": "/define/user-defined",
+   "category": "define",
+   "scope": "solver",
+   "syntax": "/define/user-defined/<action>",
+   "summary": "Compile or interpret UDFs and register execute-on-demand or adjust hooks.",
+   "examples": [
+    "/define/user-defined/compiled-functions/compile libudf.c",
+    "/define/user-defined/compiled-functions/load libudf",
+    "/define/user-defined/interpreted-functions my_udf.c"
+   ],
+   "notes": "Compiled UDFs need a C toolchain; on Windows use the Ansys-bundled compiler or set up the build environment first."
+  },
+  {
+   "id": "define.dynamic-mesh",
+   "name": "/define/dynamic-mesh",
+   "category": "define",
+   "scope": "solver",
+   "syntax": "/define/dynamic-mesh/<action>",
+   "summary": "Enable and configure dynamic mesh, remeshing, layering, and six-DOF motion.",
+   "examples": [
+    "/define/dynamic-mesh/controls/dynamic-mesh yes",
+    "/define/dynamic-mesh/zones"
+   ]
+  },
+  {
+   "id": "solve.iterate",
+   "name": "/solve/iterate",
+   "aliases": [
+    "it"
+   ],
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/iterate <n>",
+   "summary": "Run n steady-state iterations.",
+   "example": "/solve/iterate 500",
+   "notes": "Returns after n iterations or when convergence criteria are met; watch the residual print, not the exit."
+  },
+  {
+   "id": "solve.dual-time-iterate",
+   "name": "/solve/dual-time-iterate",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/dual-time-iterate <time-steps> <max-iterations-per-step>",
+   "summary": "Advance a transient run by time steps, each with at most the given inner iterations.",
+   "example": "/solve/dual-time-iterate 100 20"
+  },
+  {
+   "id": "solve.set.time-step",
+   "name": "/solve/set/time-step",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/set/time-step <seconds>",
+   "summary": "Set the physical time step for a transient run.",
+   "example": "/solve/set/time-step 0.001"
+  },
+  {
+   "id": "solve.initialize",
+   "name": "/solve/initialize/initialize-flow",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/initialize/initialize-flow",
+   "summary": "Initialize the flow field from the current inlet values (hybrid initialization is usually better for complex cases).",
+   "example": "/solve/initialize/initialize-flow"
+  },
+  {
+   "id": "solve.hyb-initialization",
+   "name": "/solve/initialize/hyb-initialization",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/initialize/hyb-initialization",
+   "summary": "Hybrid (Laplacian) initialization; the recommended start for most external and internal flows.",
+   "notes": "A hybrid initialization needs each inlet/outlet to have a defined value and is cheaper than a full FMG initialization."
+  },
+  {
+   "id": "solve.fmg-initialization",
+   "name": "/solve/initialize/fmg-initialization",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/initialize/fmg-initialization",
+   "summary": "Full multigrid initialization; powerful for large meshes but needs good boundary data."
+  },
+  {
+   "id": "solve.under-relaxation",
+   "name": "/solve/set/under-relaxation/<equation>",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/set/under-relaxation/<equation> <factor>",
+   "summary": "Change an under-relaxation factor when a run diverges or converges too slowly.",
+   "example": "/solve/set/under-relaxation/pressure 0.3",
+   "notes": "Equation names include pressure, momentum, k, epsilon, omega, density, body-force, energy, temperature, turbulent-viscosity."
+  },
+  {
+   "id": "solve.discretization",
+   "name": "/solve/set/discretization-scheme/<equation>",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/set/discretization-scheme/<equation> <scheme-id>",
+   "summary": "Set spatial discretization per equation.",
+   "example": "/solve/set/discretization-scheme/pressure 12",
+   "notes": "The scheme is chosen by numeric id shown by the prompt; ids differ between versions, so read the prompt output before scripting this."
+  },
+  {
+   "id": "solve.monitors.residual",
+   "name": "/solve/monitors/residual",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/monitors/residual/<action>",
+   "summary": "Control residual printing, plotting, and convergence criteria.",
+   "examples": [
+    "/solve/monitors/residual/print yes",
+    "/solve/monitors/residual/plot yes",
+    "/solve/monitors/residual/check-convergence yes",
+    "/solve/monitors/residual/convergence-criteria/continuity 1e-4"
+   ]
+  },
+  {
+   "id": "solve.monitors.surface",
+   "name": "/solve/monitors/surface",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/monitors/surface/<action>",
+   "summary": "Create report monitors such as outlet mass flow or area-weighted average temperature.",
+   "examples": [
+    "/solve/monitors/surface/add",
+    "/solve/monitors/surface/list"
+   ]
+  },
+  {
+   "id": "solve.patch",
+   "name": "/solve/patch",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/patch",
+   "summary": "Patch a field value into a cell zone or register, for example a hot-start temperature.",
+   "notes": "Prompt-driven; use the settings API or a recorded journal for repeatable patching."
+  },
+  {
+   "id": "solve.execute-commands",
+   "name": "/solve/execute-commands",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/execute-commands/<action>",
+   "summary": "Run a journal fragment every N iterations or at an event (execute-commands).",
+   "examples": [
+    "/solve/execute-commands/add-edit",
+    "/solve/execute-commands/list"
+   ]
+  },
+  {
+   "id": "solve.set.equations",
+   "name": "/solve/set/equations",
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/set/equations",
+   "summary": "List which equations are solved and their status."
+  },
+  {
+   "id": "report.surface-integrals",
+   "name": "/report/surface-integrals/<quantity>",
+   "category": "report",
+   "scope": "solver",
+   "syntax": "/report/surface-integrals/<quantity> <zone-list> () <field> ()",
+   "summary": "Area, mass-flow, and average quantities over surfaces. Prompt order: zone ids, then field name, then optional weighting.",
+   "examples": [
+    "/report/surface-integrals/mass-flow-rate outlet ()",
+    "/report/surface-integrals/area-weighted-avg wall () temperature ()"
+   ],
+   "notes": "PROMPT-HEAVY. Verify the prompt order with a recorded journal; the final () terminates the field-name prompt."
+  },
+  {
+   "id": "report.volume-integrals",
+   "name": "/report/volume-integrals/<quantity>",
+   "category": "report",
+   "scope": "solver",
+   "syntax": "/report/volume-integrals/<quantity> <zone-list> () <field> ()",
+   "summary": "Volume, volume integral, or min/max/average of a field over cell zones.",
+   "example": "/report/volume-integrals/volume fluid ()"
+  },
+  {
+   "id": "report.forces",
+   "name": "/report/forces/wall-forces",
+   "category": "report",
+   "scope": "solver",
+   "syntax": "/report/forces/wall-forces",
+   "summary": "Integrate pressure and viscous forces/moments on walls; needs reference values for coefficients.",
+   "notes": "Set reference values first: /report/reference-values/compute or explicit area/velocity/length/density."
+  },
+  {
+   "id": "report.reference-values",
+   "name": "/report/reference-values",
+   "category": "report",
+   "scope": "solver",
+   "syntax": "/report/reference-values/<action>",
+   "summary": "Reference area, velocity, length, density, and temperature used for force and moment coefficients.",
+   "examples": [
+    "/report/reference-values/compute",
+    "/report/reference-values/area 0.01"
+   ]
+  },
+  {
+   "id": "report.fluxes",
+   "name": "/report/fluxes/mass-flow-rate",
+   "category": "report",
+   "scope": "solver",
+   "syntax": "/report/fluxes/mass-flow-rate",
+   "summary": "Net mass flow through the boundary set; use it to confirm global conservation.",
+   "notes": "For a converged incompressible case, inlet and outlet mass flow must balance to within the residual tolerance."
+  },
+  {
+   "id": "report.system",
+   "name": "/report/system/proc-stats",
+   "category": "report",
+   "scope": "both",
+   "syntax": "/report/system/proc-stats",
+   "summary": "Per-process CPU time and memory for a parallel run."
+  },
+  {
+   "id": "report.summary",
+   "name": "/report/summary",
+   "category": "report",
+   "scope": "solver",
+   "syntax": "/report/summary/<action>",
+   "summary": "Text summary reports for quantities such as mass balance or surface extrema in recent releases.",
+   "notes": "Availability depends on the Fluent version; verify with tui_help before relying on it."
+  },
+  {
+   "id": "display.contour",
+   "name": "/display/contour",
+   "category": "display",
+   "scope": "solver",
+   "syntax": "/display/contour <field> <surface-list>",
+   "summary": "Draw a contour plot of a field on surfaces.",
+   "example": "/display/contour pressure inlet,outlet",
+   "notes": "Needs a graphics driver; with -g or no_gui, render offline with /display/save-picture or export data instead."
+  },
+  {
+   "id": "display.save-picture",
+   "name": "/display/save-picture",
+   "category": "display",
+   "scope": "solver",
+   "syntax": "/display/save-picture <file>",
+   "summary": "Save the current graphics window to an image file (.png/.tif/.ppm).",
+   "example": "/display/save-picture contour-pressure.png"
+  },
+  {
+   "id": "surface.plane",
+   "name": "/surface/plane",
+   "category": "surface",
+   "scope": "solver",
+   "syntax": "/surface/plane <name> <axis> <coord>",
+   "summary": "Create a planar surface for postprocessing.",
+   "example": "/surface/plane mid-plane z 0"
+  },
+  {
+   "id": "surface.iso-surface",
+   "name": "/surface/iso-surface",
+   "category": "surface",
+   "scope": "solver",
+   "syntax": "/surface/iso-surface <name> <field> <value>",
+   "summary": "Create an isosurface of a field.",
+   "example": "/surface/iso-surface y0 velocity-magnitude 0.5"
+  },
+  {
+   "id": "surface.zone-surface",
+   "name": "/surface/zone-surface",
+   "category": "surface",
+   "scope": "solver",
+   "syntax": "/surface/zone-surface <name> <zone-id>",
+   "summary": "Turn boundary zones into surfaces usable by display and report commands."
+  },
+  {
+   "id": "adapt.refine",
+   "name": "/adapt/refine",
+   "category": "adapt",
+   "scope": "solver",
+   "syntax": "/adapt/refine",
+   "summary": "Refine cells marked by a previous mark command.",
+   "notes": "Adaption changes the mesh mid-run; check cell count and quality afterwards."
+  },
+  {
+   "id": "parallel.timer",
+   "name": "/parallel/timer/usage",
+   "category": "parallel",
+   "scope": "both",
+   "syntax": "/parallel/timer/usage",
+   "summary": "Report wall-clock timing for a parallel run."
+  },
+  {
+   "id": "exit",
+   "name": "/exit",
+   "category": "session",
+   "scope": "both",
+   "syntax": "/exit [yes]",
+   "summary": "Close the Fluent session; in a journal the final 'exit' plus 'yes' ends a batch run.",
+   "example": "/exit yes"
+  },
+  {
+   "id": "mesh.zone-type",
+   "name": "/mesh/zone-type",
+   "aliases": [],
+   "category": "mesh",
+   "scope": "solver",
+   "syntax": "/mesh/zone-type <zone-name> <fluid|solid>",
+   "summary": "Change a cell zone type between fluid and solid.",
+   "example": "/mesh/zone-type pcm fluid",
+   "notes": "实测于 2020 R2：读入 .msh 后所有 zone 默认为 solid，PCM 区域必须先改成 fluid 才能设置熔化模型。"
+  },
+  {
+   "id": "define.models.solidification-melting",
+   "name": "/define/models/solidification-melting",
+   "aliases": [],
+   "category": "models",
+   "scope": "solver",
+   "syntax": "/define/models/solidification-melting on",
+   "summary": "Enable the solidification/melting model for PCM phase change.",
+   "example": "/define/models/solidification-melting on",
+   "notes": "实测于 2020 R2：打开后有 3 个提示——Mushy Zone Constant（默认 1e5）、include pull velocity（默认 no，回车跳过）、允许的最大迭代温度修正相关。回车接受默认即可。"
+  },
+  {
+   "id": "define.models.energy.prompts",
+   "name": "/define/models/energy",
+   "aliases": [],
+   "category": "models",
+   "scope": "solver",
+   "syntax": "/define/models/energy on",
+   "summary": "Enable the energy equation.",
+   "example": "/define/models/energy on",
+   "notes": "实测于 2020 R2：打开后有 4 个连续提示（粘性耗散/压力功/动能项等，版本相关），每个提示都必须有对应行（回车默认）。journal 缺行会导致后续命令错位。"
+  },
+  {
+   "id": "define.operating-conditions.gravity",
+   "name": "/define/operating-conditions/gravity",
+   "aliases": [],
+   "category": "models",
+   "scope": "solver",
+   "syntax": "/define/operating-conditions/gravity on <gx> <gy> <gz>",
+   "summary": "Enable gravity with component values.",
+   "example": "/define/operating-conditions/gravity on 0 -9.81 0",
+   "notes": "实测于 2020 R2：on 后同一行紧跟三个分量；自然对流（PCM 熔化）必须开。若网格是 2D，只给两个分量。"
+  },
+  {
+   "id": "define.materials.change-create",
+   "name": "/define/materials/change-create",
+   "aliases": [],
+   "category": "materials",
+   "scope": "solver",
+   "syntax": "/define/materials/change-create <old-name> <new-name> <type> <props...>",
+   "summary": "Copy a material and edit its properties interactively (one prompt per property).",
+   "example": "/define/materials/change-create air rt44hc fluid",
+   "notes": "实测于 2020 R2：绝大多数属性先提示输入方法（constant/piecewise-linear/...）再提示数值，但个别属性（如 solidus/liquidus 温度、纯熔化潜热、比热的某些分支）没有方法提示、直接要数值——共 4 个无方法提示的例外。journal 逐行与提示一一对应，行数错了后面全部错位。详见 skill 参考手册 ansys-2020r2-batch-cookbook.md。"
+  },
+  {
+   "id": "bc.set-solid-sources",
+   "name": "/define/boundary-conditions/set/solid",
+   "aliases": [],
+   "category": "bc",
+   "scope": "solver",
+   "syntax": "/define/boundary-conditions/set/solid <zone> () source-terms energy constant <W/m3> () q",
+   "summary": "Set a volumetric energy source on a solid cell zone (battery heat generation).",
+   "example": "/define/boundary-conditions/set/solid cell-1 () source-terms energy constant 45000 () q",
+   "notes": "实测于 2020 R2：set/solid 走交互流——选 zone、source-terms、energy、constant、值，每步一个提示，括号 () 用于跳过列表选择，结尾 q 退出。电芯发热量即按此施加。"
+  },
+  {
+   "id": "solve.report-definitions.add",
+   "name": "/solve/report-definitions/add",
+   "aliases": [],
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/report-definitions/add <name> <type> ...",
+   "summary": "Add a report definition (e.g. volume-max temperature, volume-avg liquid fraction).",
+   "example": "/solve/report-definitions/add tmax volume-max field temperature zone-names () cell-1 () q",
+   "notes": "实测于 2020 R2：进入子菜单式提示流，类型关键词有 volume-max / volume-avg / surface-areaavg 等；液相率用 field liquid-fraction。配合 report-files 输出时间历程。"
+  },
+  {
+   "id": "solve.report-files.add",
+   "name": "/solve/report-files/add",
+   "aliases": [],
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/report-files/add <filename> report-defs <names...> () frequency <n> print? yes",
+   "summary": "Attach report definitions to an output file written every N iterations/time steps.",
+   "example": "/solve/report-files/add mon.out report-defs tmax dt phi () frequency 1 print yes",
+   "notes": "实测于 2020 R2：输出为纯文本两列（flow-time 值），可直接用 matplotlib 画曲线。文件写在引擎工作目录（journal 所在目录）。"
+  },
+  {
+   "id": "solve.set.discretization-scheme-ids",
+   "name": "/solve/set/discretization-scheme",
+   "aliases": [],
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/set/discretization-scheme <field> <id>",
+   "summary": "Set spatial discretization by numeric id.",
+   "example": "/solve/set/discretization-scheme pressure 14",
+   "notes": "实测于 2020 R2：编号不是文档化顺序——pressure 14=PRESTO!（相变/自然对流推荐），mom 1=二阶迎风，temperature 1=二阶。编号随版本可能变化，先 TUI 里手动跑一遍确认。"
+  },
+  {
+   "id": "file.auto-save-resume",
+   "name": "/file/auto-save/data",
+   "aliases": [],
+   "category": "file",
+   "scope": "solver",
+   "syntax": "/file/auto-save/data-frequency <n> + /file/write-data <name>",
+   "summary": "Auto-save data files every N time steps; resume by reading the latest .dat and continuing solve.",
+   "example": "/file/auto-save/data-frequency 50  (中途发散后: /file/read-data chk0700.dat.h5, 改设置, /solve/dual-time-iterate 继续)",
+   "notes": "实测于 2020 R2：长瞬态必开 auto-save；发散后从最近断点读回，换 PRESTO! + 减小时间步 + 加大内迭代数（40）+ 降低动量松弛因子（0.5）可续算成功。"
+  },
+  {
+   "id": "solve.initialize.set-defaults",
+   "name": "/solve/initialize/set-defaults",
+   "aliases": [],
+   "category": "solve",
+   "scope": "solver",
+   "syntax": "/solve/initialize/set-defaults temperature <K>",
+   "summary": "Set default initial field values before hybrid initialization.",
+   "example": "/solve/initialize/set-defaults temperature 300",
+   "notes": "实测于 2020 R2：PCM 算例中把全场初温设为低于固相线几 K；set-defaults 之后必须接 /solve/initialize/hyb-initialization 生效。"
+  },
+  {
+   "id": "file.read-mesh-2020r2",
+   "name": "/file/read-mesh (2020 R2 notes)",
+   "aliases": [
+    "rm"
+   ],
+   "category": "file",
+   "scope": "solver",
+   "syntax": "/file/read-mesh <mesh-file>",
+   "summary": "Read a .msh mesh (2020 R2 practical notes).",
+   "example": "/file/read-mesh mesh.msh",
+   "notes": "实测于 2020 R2：journal 内必须写相对路径——含中文/空格的绝对路径在批处理里会 File not found；引擎 cwd 固定为 journal 所在目录。读完后所有 zone 默认 solid。"
+  }
+ ],
+ "scheme": [
+  {
+   "name": "(ti-menu-load-string \"<tui command>\")",
+   "summary": "Execute any TUI command from Scheme and return its printed output as a string.",
+   "example": "(ti-menu-load-string \"/report/system/proc-stats\")"
+  },
+  {
+   "name": "(rpgetvar 'mom/relax)",
+   "summary": "Read a solver RP variable, for example an under-relaxation factor or a solver setting.",
+   "example": "(rpgetvar 'mom/relax)"
+  },
+  {
+   "name": "(rpsetvar 'mom/relax 0.5)",
+   "summary": "Write a solver RP variable.",
+   "example": "(rpsetvar 'mom/relax 0.5)"
+  },
+  {
+   "name": "(rp-var-object 'mom/relax)",
+   "summary": "Return the RP variable object, including its default and range.",
+   "example": "(rp-var-object 'mom/relax)"
+  },
+  {
+   "name": "(cx-gui-do cx-activate-item \"...\")",
+   "summary": "Drive the Fluent GUI from Scheme. Journaled GUI actions use this form; it only works with a GUI session and is the reason GUI-recorded journals fail under -g.",
+   "example": "(cx-gui-do cx-activate-item \"MenuBar*WriteSubMenu*Stop Journal\")"
+  },
+  {
+   "name": "(display \"<text>\")",
+   "summary": "Print text to the transcript from Scheme; useful for checkpoint markers in a journal."
+  },
+  {
+   "name": "(%py-exec \"...\")",
+   "summary": "Run Python inside Fluent's Python-mode session (2023R1+); niche, and not recorded in a Python journal."
+  }
+ ],
+ "workflows": [
+  {
+   "id": "steady-internal-flow",
+   "title": "Steady incompressible internal flow (pipe/duct)",
+   "when": "Single-phase, incompressible, steady RANS on an existing mesh.",
+   "steps": [
+    "check the mesh and note its dimensions: /mesh/check",
+    "read case or mesh: /file/read-case <case>",
+    "pressure-based solver, k-epsilon or k-omega SST: /define/models/solver/pressure-based, /define/models/viscous/ke-realizable yes",
+    "material and inlet/outlet values via settings API (setup.materials, setup.boundary_conditions)",
+    "hybrid initialize: /solve/initialize/hyb-initialization",
+    "iterate in batches and watch residuals: /solve/iterate 200",
+    "verify conservation: /report/fluxes/mass-flow-rate",
+    "write results: /file/write-case-data <name>"
+   ],
+   "checks": [
+    "mass flow in equals mass flow out",
+    "residuals plateau below 1e-4",
+    "no reversed flow warnings at outlets"
+   ]
+  },
+  {
+   "id": "transient",
+   "title": "Transient run with a fixed time step",
+   "when": "The physics is unsteady: vortex shedding, filling, moving boundaries.",
+   "steps": [
+    "enable transient in the solver settings (settings.solution.time or the GUI equivalent)",
+    "set time step: /solve/set/time-step 0.001",
+    "initialize and optionally patch: /solve/initialize/hyb-initialization",
+    "advance: /solve/dual-time-iterate 100 20",
+    "write periodic checkpoints: /file/write-data step-<n>.dat.h5"
+   ],
+   "checks": [
+    "Courant number appropriate for the cell size",
+    "inner iterations converge each step",
+    "checkpoints written at a regular cadence"
+   ]
+  },
+  {
+   "id": "postprocess",
+   "title": "Postprocess a converged case",
+   "when": "Extract numbers or images from a case+data pair.",
+   "steps": [
+    "read case and data: /file/read-case-data <file>",
+    "create surfaces: /surface/plane, /surface/iso-surface",
+    "compute integrals: /report/surface-integrals/area-weighted-avg",
+    "export data: /file/export/ascii out.csv",
+    "save images: /display/contour then /display/save-picture"
+   ],
+   "checks": [
+    "the surface name used in the report exists",
+    "units match the report field",
+    "exported CSV has a header row"
+   ]
+  },
+  {
+   "id": "batch-job",
+   "title": "Headless batch run from a journal",
+   "when": "Long run, no interactive session, or a job script on a cluster.",
+   "steps": [
+    "write a journal with ';' comments and full TUI paths",
+    "start a transcript and make it non-interactive: /file/start-transcript run.trn, /file/set-batch-options no yes yes",
+    "run: fluent 3ddp -g -t8 -i run.jou",
+    "inspect run.trn for errors and the residual history",
+    "on Windows add -wait so a script blocks until Fluent exits"
+   ],
+   "checks": [
+    "exit code 0",
+    "no 'Error:' lines in the transcript",
+    "final data file exists and is non-zero"
+   ]
+  },
+  {
+   "id": "pcm-melting-transient",
+   "name": "PCM melting transient (battery thermal management)",
+   "description": "复现 PCM 熔化瞬态（如 4x4 18650 模组 3C 放电）：读网格->zone 改 fluid->能量+熔化模型+重力->change-create 建 PCM/电芯材料->solid 热源->监控 Tmax/dT/液相率->二阶+PRESTO!->auto-save->瞬态求解。",
+   "steps": [
+    "/file/read-mesh mesh.msh",
+    "/mesh/zone-type pcm fluid",
+    "/define/models/energy on (4 prompts, 回车默认)",
+    "/define/models/solidification-melting on (3 prompts)",
+    "/define/operating-conditions/gravity on 0 -9.81 0",
+    "/define/materials/change-create ... (PCM: solidus/liquidus/latent heat)",
+    "/define/boundary-conditions/set/solid <cell-zone> () source-terms energy constant <q> () q",
+    "/solve/report-definitions/add + /solve/report-files/add (Tmax, delta-T, liquid-fraction)",
+    "/solve/set/discretization-scheme pressure 14 (PRESTO!)",
+    "/file/auto-save/data-frequency 50",
+    "/solve/initialize/set-defaults temperature 300 -> hyb-initialization",
+    "/solve/dual-time-iterate <steps> <inner-iters>"
+   ],
+   "notes": "实测于 2020 R2（详见 skill 参考 ansys-2020r2-batch-cookbook.md）。发散处置：读最近 auto-save 断点，PRESTO! + 时间步减半 + 内迭代 40 + 动量松弛 0.5。"
+  }
+ ]
+}

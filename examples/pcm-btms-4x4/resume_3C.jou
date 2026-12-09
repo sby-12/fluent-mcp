@@ -1,0 +1,13 @@
+; resume_3C.jou — resume from step 700 (last converged state) with stabilized numerics
+; changes: PRESTO! pressure, momentum URF 0.5, dt 0.5 s, 40 inner iterations
+/file/set-batch-options no yes yes no
+/file/read-case "asv_3C-1.cas.h5"
+/file/read-data "asv_3C-1-00700.dat.h5"
+/solve/set/discretization-scheme/pressure 14
+/solve/set/under-relaxation/mom 0.5
+/solve/set/time-step 0.5
+/file/auto-save/root-name "asv_3Cr"
+/file/auto-save/data-frequency 200
+/solve/dual-time-iterate 950 40
+/file/write-case-data "final_3C.cas.h5"
+/exit yes

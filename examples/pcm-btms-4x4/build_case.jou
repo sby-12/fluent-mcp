@@ -1,0 +1,149 @@
+; build_case.jou v2 — 4x4 module + RT44HC @ 3C, full case setup + 3-step trial
+; Rules learned: blank lines ONLY at method/default-value prompts (never at
+; symbol/setting prompts). exit-on-error=NO to collect all issues in one pass.
+/file/set-batch-options no no no no
+/file/read-case "module.msh"
+; ---------- models ----------
+/define/models/energy yes
+no
+no
+no
+yes
+/define/models/solidification-melting yes
+constant
+100000
+no
+/define/models/viscous/laminar yes
+/define/models/unsteady-1st-order yes
+; ---------- operating conditions: gravity -Y, op. density = PCM liquid ----------
+/define/operating-conditions/gravity
+yes
+0
+-9.81
+0
+(rpsetvar 'operating-density 750)
+; ---------- battery material: rho 2782, cp 1087, orthotropic k (X/Z radial, Y axial)
+/define/materials/change-create aluminum battery
+yes
+
+2782
+yes
+
+1087
+yes
+orthotropic
+1
+0
+0
+0
+1
+0
+
+1.2743
+
+27.584
+
+1.2743
+no
+; ---------- PCM material: Paraffin-RT44HC ----------
+/define/materials/change-create air pcm
+yes
+boussinesq
+750
+yes
+
+2250
+yes
+
+0.2
+yes
+
+0.004
+no
+yes
+0.001
+yes
+270700
+yes
+314.14
+yes
+317.15
+no
+no
+; ---------- cell zone types: 16 batteries -> solid ----------
+/define/boundary-conditions/zone-type part_1 solid
+/define/boundary-conditions/zone-type part_2 solid
+/define/boundary-conditions/zone-type part_3 solid
+/define/boundary-conditions/zone-type part_4 solid
+/define/boundary-conditions/zone-type part_5 solid
+/define/boundary-conditions/zone-type part_6 solid
+/define/boundary-conditions/zone-type part_7 solid
+/define/boundary-conditions/zone-type part_8 solid
+/define/boundary-conditions/zone-type part_9 solid
+/define/boundary-conditions/zone-type part_10 solid
+/define/boundary-conditions/zone-type part_11 solid
+/define/boundary-conditions/zone-type part_12 solid
+/define/boundary-conditions/zone-type part_13 solid
+/define/boundary-conditions/zone-type part_14 solid
+/define/boundary-conditions/zone-type part_15 solid
+/define/boundary-conditions/zone-type part_16 solid
+; ---------- battery zones: material + 3C heat source 134135.79 W/m3 ----------
+/define/boundary-conditions/set/solid part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 ()
+material
+yes
+battery
+sources
+yes
+source-terms
+1
+yes
+134135.79
+q
+; ---------- PCM zone: material ----------
+/define/boundary-conditions/set/fluid part_17 ()
+material
+yes
+pcm
+q
+; ---------- monitors ----------
+/solve/report-definitions/add tmax volume-max
+field
+temperature
+zone-names
+part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 ()
+q
+/solve/report-definitions/add tmin volume-min
+field
+temperature
+zone-names
+part_1 part_2 part_3 part_4 part_5 part_6 part_7 part_8 part_9 part_10 part_11 part_12 part_13 part_14 part_15 part_16 ()
+q
+/solve/report-definitions/add phi volume-average
+field
+liquid-fraction
+zone-names
+part_17 ()
+q
+/solve/report-files/add mon
+file-name
+"mon.out"
+frequency
+1
+frequency-of
+time-step
+report-defs
+tmax tmin phi ()
+print?
+yes
+active?
+yes
+q
+; ---------- init 298.15 K, 1 s time step ----------
+/solve/initialize/set-defaults/temperature 298.15
+/solve/initialize/initialize-flow
+/solve/set/time-step 1
+; ---------- save base case ----------
+/file/write-case "base_3C.cas.h5"
+; ---------- 3-step trial ----------
+/solve/dual-time-iterate 3 20
+/exit yes

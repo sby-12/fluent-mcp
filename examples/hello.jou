@@ -1,0 +1,18 @@
+; Minimal headless Fluent journal, verified against ANSYS 2020 R2.
+; Run it with:  mcp__fluent__batch(journal="...\examples\hello.jou")
+; or directly:  fluent 3ddp -g -t1 -i hello.jou
+;
+; set-batch-options takes FOUR answers (2020 R2):
+;   confirm-overwrite? hide-questions? exit-on-error? redisplay-questions?
+; A three-answer form leaves the redisplay prompt waiting and eats the next line.
+/file/set-batch-options no yes yes no
+
+; --- put the real work here -------------------------------------------------
+; /file/read-case D:/cfd/case.cas.h5
+; /mesh/check
+; /solve/initialize/hyb-initialization
+; /solve/iterate 200
+; /file/write-case-data D:/cfd/case-200.cas.h5
+; ---------------------------------------------------------------------------
+
+/exit yes

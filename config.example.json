@@ -1,0 +1,6 @@
+{
+  "fluent_exe": "E:\\xinANSYS\\ANSYS2020R2\\ANSYS Inc\\v202\\fluent\\ntbin\\win64\\fluent.exe",
+  "awp_root": "E:\\xinANSYS\\ANSYS2020R2\\ANSYS Inc\\v202",
+  "workbench_exe": "E:\\xinANSYS\\ANSYS2020R2\\ANSYS Inc\\v202\\Framework\\bin\\Win64\\runwb2.exe",
+  "note": "ANSYS 2020 R2, installed 2026-12-08. awp_root is what PyFluent needs as AWP_ROOT202."
+}
